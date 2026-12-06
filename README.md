@@ -15,7 +15,7 @@
 <a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues"><img src="https://img.shields.io/github/issues/ANDROIDHASSAN/linkedin-wrapped?style=for-the-badge&color=8957E5" alt="Open issues"/></a>
 <a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/Architecture-read%20me-0A66C2?style=for-the-badge" alt="Architecture"/></a>
 <img src="https://img.shields.io/badge/Vanilla%20JS-no%20build-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="Vanilla JS, no build step"/>
-<img src="https://img.shields.io/badge/Privacy-100%25%20in%20browser-111827?style=for-the-badge&logo=letsencrypt&logoColor=white" alt="100% in browser"/>
+<img src="https://img.shields.io/badge/Privacy-export%20stays%20in%20browser-111827?style=for-the-badge&logo=letsencrypt&logoColor=white" alt="The LinkedIn export stays in your browser"/>
 </p>
 
 <h2 align="center"><img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Activities/Wrapped%20Gift.png" width="34" alt=""/> What is this?</h2>
@@ -33,7 +33,7 @@ your <b>LinkedIn personality</b>, badges) → post your favourite card to Linked
 <td width="33%" valign="top" align="center">
 <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Locked.png" width="56" alt=""/>
 <h3>Private by design</h3>
-<p align="left">Your file is read by JavaScript <b>inside your browser</b>. There is no server to send it to. Sign in with Google, no tracking.</p>
+<p align="left">Your export is read by JavaScript <b>inside your browser</b> and is never uploaded. Google sign-in unlocks the upload controls. Optional features explain what they send before you choose them; there are no advertising trackers.</p>
 </td>
 <td width="33%" valign="top" align="center">
 <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Activities/Video%20Game.png" width="56" alt=""/>
@@ -66,7 +66,7 @@ flowchart LR
     LI --> U
     U -->|drop file| APP
 
-    subgraph APP ["🌐 Our website · runs 100% in your browser"]
+    subgraph APP ["🌐 Browser app · analytics file processed locally"]
         direction LR
         P[parse.js<br/>read Excel] --> S[stats.js<br/>count numbers]
         S --> G[persona.js<br/>personality + badges]
@@ -75,6 +75,7 @@ flowchart LR
     end
 
     SH -->|one tap| FEED[(Your LinkedIn feed)]
+    APP -. optional, user-selected data only .-> API[Cloudflare Worker]
 ```
 
 | Step | File | In plain words |
@@ -268,7 +269,7 @@ Filter by the [`backend`](../../issues?q=is%3Aissue+is%3Aopen+label%3Abackend) l
 <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript"/>
 <img src="https://img.shields.io/badge/SheetJS-xlsx-217346?style=for-the-badge" alt="SheetJS"/>
 <img src="https://img.shields.io/badge/html--to--image-PNG-ff7ab6?style=for-the-badge" alt="html-to-image"/>
-<img src="https://img.shields.io/badge/GitHub%20Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white" alt="GitHub Pages"/>
+<img src="https://img.shields.io/badge/Frontend-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Frontend hosted on Vercel"/>
 </p>
 
 ```

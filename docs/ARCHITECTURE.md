@@ -10,9 +10,10 @@
 > The user drops one Excel file → JavaScript in their browser reads it → turns it into numbers →
 > turns the numbers into fun cards → the user shares a card on LinkedIn.
 
-There is **no server**. The website is just files (`.html`, `.css`, `.js`) that the browser downloads.
-All the work happens on the user's own computer or phone. That is why we can promise:
-**"your data never leaves your browser."**
+The core app is a static site. The LinkedIn export is parsed and calculated in the user's browser and
+is never uploaded. Optional v2 features use a Cloudflare Worker only after the user takes the action
+described in the interface (for example, sharing one card or requesting an AI caption). See
+[`../PRIVACY.md`](../PRIVACY.md) for each optional data flow.
 
 ---
 
@@ -24,7 +25,7 @@ flowchart LR
     LI -->|2. file on disk| U
     U -->|3. drops file| APP
 
-    subgraph APP ["🌐 Our website · runs 100% in the browser"]
+    subgraph APP ["🌐 Browser app · export processed locally"]
         direction LR
         P[parse.js<br/>read Excel] --> S[stats.js<br/>count numbers]
         S --> G[persona.js<br/>personality + badges]
@@ -32,14 +33,16 @@ flowchart LR
         C --> SH[share.js<br/>card → PNG → share]
     end
 
-    SH -->|4. posts image| FEED[(LinkedIn feed)]
+    SH -->|4. shares image| FEED[(LinkedIn feed)]
+    APP -. optional user-selected requests .-> API[Cloudflare Worker]
 ```
 
 **What lives where**
 
 | Thing | Where it runs | Why |
 |---|---|---|
-| Our HTML/CSS/JS files | GitHub Pages (static hosting, free) | No server code means nothing to hack, nothing to pay for |
+| Our HTML/CSS/JS files | Vercel (static frontend) | The browser app has no build step |
+| Optional v2 API | Cloudflare Workers, D1 and R2 | Only the specific data described for a chosen feature is sent |
 | The user's Excel file | Only in the user's browser memory | Privacy: we never receive it |
 | SheetJS, html-to-image | Loaded from a CDN | Ready-made libraries so we don't write an Excel reader |
 
@@ -262,18 +265,19 @@ parser exists, using `SAMPLE_STATS` above.
 | Decision | Why | Not doing instead |
 |---|---|---|
 | File upload, not "paste profile link" | Scraping breaks LinkedIn's terms, costs money, breaks often | Scraping APIs |
-| No login | "Sign in with LinkedIn" only gives name/photo/email, no post data | OAuth |
+| No LinkedIn login or scraping | The current site uses Google sign-in via Clerk to unlock the upload controls; it never asks for a LinkedIn password | LinkedIn OAuth or profile scraping |
 | No backend **in v1** | Nothing to host, pay for, or leak | Node/Python server |
 | Vanilla JS, no framework | Beginners can contribute on day one; nothing to build | React / Next.js |
 | Fixed badge thresholds in v1 | We can't see other users' data; fake percentiles = lying | "Top 5%" |
-| v2 backend = Cloudflare Workers | JavaScript, serverless, free tier, database (D1) + file storage (R2) in one place; frontend stays on GitHub Pages | Express server on a VPS |
+| v2 backend = Cloudflare Workers | JavaScript, serverless, D1 database and R2 file storage; frontend stays on Vercel | Express server on a VPS |
 
 ---
 
 ## 11. v2: the backend (optional extras)
 
-v1 works with **no backend**. v2 adds a small serverless backend for things a browser can't do alone:
-a live counter, shareable links with a preview image, honest percentiles, and AI captions.
+The basic export processing and card sharing work in the browser. The optional backend adds a live
+counter, shareable links with a preview image, honest percentiles, and AI captions. The frontend API
+is disabled until a maintainer configures the Worker origin.
 
 ### 🔒 The backend's data rules (non-negotiable)
 
@@ -285,16 +289,16 @@ a live counter, shareable links with a preview image, honest percentiles, and AI
 
 | What the browser sends | When | Stored? |
 |---|---|---|
-| `{ personality, year }` | every time a Wrapped is generated | only as +1 to a counter |
+| `{ personality, year }` | once per browser/year when a Wrapped is generated and the API is configured | only as +1 to a counter |
 | card PNG + `{ personality, year }` | user clicks **Create share link** | yes, 30 days, deletable |
-| number **buckets** (e.g. impressions `"50k-500k"`) | user ticks **Compare me with others** | only as +1 to a bucket count |
-| the numbers in `stats` + personality | user clicks **✨ AI caption** | no, sent to the AI model and forgotten |
+| number **buckets** (e.g. impressions `"50k-500k"`) | user opts in to **Help compare my year** | only as +1 to a bucket count |
+| selected numeric measures + personality | user clicks **✨ Write my caption with AI** | only the daily request count is stored by our Worker; the configured provider processes the prompt |
 
 ### Big picture
 
 ```mermaid
 flowchart LR
-    subgraph B ["🌐 Browser · GitHub Pages"]
+    subgraph B ["🌐 Browser · Vercel static frontend"]
         APP[our app]
     end
 
