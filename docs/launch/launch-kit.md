@@ -44,5 +44,4 @@ people whose LinkedIn year you'd like to see.
 I made LinkedIn Wrapped, a free open-source page that turns your Creator Analytics `.xlsx` export
 into story cards. The export is read in your browser and isn't uploaded. Google sign-in unlocks the
 upload controls; you never enter your LinkedIn password. Try it here:
-https://linkedin-wrapped-nine.vercel.app
-
+https://linkedin-wrapped-nine.vercel.app\n
